@@ -1,6 +1,6 @@
 [package]
 name = "unibridge-desktop"
-version = "0.7.0"
+version = "0.7.1"
 description = "UniBridgeAI campus desktop client"
 edition = "2021"
 
