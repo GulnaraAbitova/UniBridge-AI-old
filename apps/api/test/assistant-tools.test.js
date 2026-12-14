@@ -96,9 +96,15 @@ test("explicit questions use one model answer call and only the signed-in teache
     ["Which of my publications are not verified yet?", "list_pending_items", "My academic paper"],
     ["Жарияланымдарымның қайсысы әлі расталмаған?", "list_pending_items", "My academic paper"],
     ["Кратко расскажи о моем профиле.", "get_my_profile", "My Academic Name"],
-    ["Как меня зовут?", "get_my_profile", "My Academic Name"],
     ["Где я училась?", "get_my_profile", "Test University"],
   ];
+  // Name questions are answered from the account record without a model call.
+  const identityCalls = [];
+  const identityAi = { json: async (args) => (identityCalls.push(args), { answer: "unused" }) };
+  const identity = await runAssistantWithTools({ ai: identityAi, model: "qwen3:4b", pool: db, userId: ids["mine@test.edu"], question: "Как меня зовут?" });
+  assert.deepEqual(identity.tools, ["get_my_identity"]);
+  assert.equal(identityCalls.length, 0);
+  assert.match(identity.answer, /mine@test\.edu/);
   for (const [question, expectedTool, expectedData] of cases) {
     const calls = [];
     const ai = { json: async (args) => (calls.push(args), { answer: "Answer [my records]." }) };
